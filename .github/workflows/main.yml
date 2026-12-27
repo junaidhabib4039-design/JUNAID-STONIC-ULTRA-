@@ -13,21 +13,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check project files
+      - name: Unpack the project ZIP
         run: |
-          for f in settings.gradle.kts build.gradle.kts gradle.properties app/build.gradle.kts app/src/main/AndroidManifest.xml; do
-            if [ ! -f "$f" ]; then
-              echo "::error::File missing: $f (project repo ki root mein upload karein)"
+          if [ ! -f settings.gradle.kts ]; then
+            zip=$(ls -t ./*.zip 2>/dev/null | head -n 1)
+            if [ -z "$zip" ]; then
+              echo "::error::No ZIP found. Upload JUNAID-AI-project.zip to the repository root."
               exit 1
             fi
-          done
+            unzip -oq "$zip"
+          fi
+          if [ ! -f settings.gradle.kts ]; then
+            echo "::error::The ZIP does not contain the project. Upload JUNAID-AI-project.zip unchanged."
+            exit 1
+          fi
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      # The Android SDK is already installed on GitHub's Ubuntu runners.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
